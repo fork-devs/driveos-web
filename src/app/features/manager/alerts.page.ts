@@ -8,6 +8,7 @@ import { BranchContext } from '../../core/branch/branch-context.service';
 import { loadable } from '../../core/api/loadable';
 import { API_BASE } from '../../core/config';
 import { VehicleDto } from '../../domain/backend';
+import { createAlertAppointmentRequest } from './alert-appointment';
 
 type CatalogVehicle = VehicleDto & { plate?: string };
 
@@ -219,7 +220,7 @@ export class AlertsPage {
       this.resourcesError.set(false);
       if (!site || !open) return;
       let names: { unsubscribe(): void } | undefined;
-      const request = this.http.get<AppointmentResources>(API_BASE + '/fleet/appointments/resources', {
+      const request = this.http.get<AppointmentResources>(API_BASE + '/appointments/resources', {
         params: { branchId: site.id },
       }).subscribe({
         next: (options) => {
@@ -316,17 +317,13 @@ export class AlertsPage {
   protected schedule(event: Event, alert: PreventiveAlert, branchId: string, start: string,
                      minutes: number, bay: string, technician: string): void {
     event.preventDefault();
-    const startTime = new Date(start).getTime();
-    if (!Number.isFinite(startTime) || !Number.isInteger(minutes) || minutes < 15 || minutes > 480 || !bay || !technician) {
+    const request = createAlertAppointmentRequest(branchId, start, minutes, bay, technician);
+    if (!request) {
       this.error.set('Indica una fecha y duración válidas y selecciona una bahía y un técnico.');
       return;
     }
     this.save(
-      this.http.post<PreventiveAlert>(this.base + '/' + encodeURIComponent(alert.id) + '/schedule-service', {
-        branch_id: branchId, scheduled_start: new Date(startTime).toISOString(),
-        scheduled_end: new Date(startTime + minutes * 60_000).toISOString(),
-        bay_number: Number(bay), technician_id: technician,
-      }),
+      this.http.post<PreventiveAlert>(this.base + '/' + encodeURIComponent(alert.id) + '/schedule-service', request),
       'Cita vinculada a la alerta.',
     );
   }
