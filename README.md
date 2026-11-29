@@ -6,7 +6,7 @@ Frontend of DriveOS Workshop (ForkDevs, course 1ASI0657). Angular 21, SCSS token
 
 ```bash
 npm ci
-npm start                 # dev server http://localhost:4200, mock API on, /api proxied to :8080
+npm start                 # dev server http://localhost:4200, mock API on, /api proxied to :8000
 npm run build             # production build in dist/, mock API off, talks to the real gateway
 ```
 
@@ -17,13 +17,13 @@ npm run build             # production build in dist/, mock API off, talks to th
 | `apiBase` | `src/environments/environment*.ts` | `/api/v1` / `/api/v1` (relative, or an absolute gateway URL) |
 | `useMocks` | `src/environments/environment*.ts` | `true` / `false` |
 | `?mock` or `?mock=0` | URL, per tab (kept in sessionStorage) | overrides `useMocks`, also in a production build |
-| dev proxy | `proxy.conf.json` | `/api` to `http://localhost:8080` (the gateway) |
+| dev proxy | `proxy.conf.json` | `/api` to `http://127.0.0.1:8000` (Kong) |
 
 `ng serve` and `ng build --configuration development` use `environment.development.ts`; the production build uses `environment.ts`.
 
 ## Run against the real backend
 
-1. Start the platform (repo `plat-ref`): the API Gateway listens on `:8080` and routes `/api/v1/**` to the services.
+1. Start the microservices and `erp-api-gateway`. Kong listens on `:8000` in the local Compose configuration and routes `/api/v1/**` to the services.
 2. `npm start`, then open `http://localhost:4200/?mock=0` (the proxy forwards `/api` to the gateway, so there is no CORS).
 3. Sign in with a user that has a Core profile (owner or employee). The role comes from `GET /profiles/roles`: OWNER shows the manager screens, EMPLOYEE the technician screens.
 
@@ -43,7 +43,9 @@ Session: the gateway issues one JWT (no refresh token). It is kept with the prof
 
 Not in the backend yet, so the UI degrades: changing a work order status (derived from its tasks), clearing a DTC alert, battery / engine load / oil pressure gauges, bay numbers, voucher and quote dates, a sign-up name (the user resource takes only email and password), and a reset-password screen (`POST /authentication/password-resets` is not wired to a page).
 
-## Test (with the dev server running; uses the mock API)
+## Tests
+
+Run `npm test` to check the alert booking payload and validation with Angular and Vitest. With the dev server running in mock mode, use the independent browser checks below.
 
 ```bash
 npm run e2e        # 18 behaviour checks: validation, i18n, role guards, order flow, offline queue
