@@ -45,13 +45,17 @@ Not in the backend yet, so the UI degrades: changing a work order status (derive
 
 ## Tests
 
-Run `npm test` to check alert booking and date range validation with Angular and Vitest. Date filters use the local calendar day and report inverted ranges before reloading data. With the dev server running in mock mode, use the independent browser checks below.
+Run `npm test` to check alert booking, date range validation, and work order mapping with Angular and Vitest. Date filters use the local calendar day and report inverted ranges before reloading data. With the dev server running in mock mode, use the independent browser checks below.
 
 ```bash
 npm run e2e        # 18 behaviour checks: validation, i18n, role guards, order flow, offline queue
 npm run a11y       # axe scan (WCAG 2.1 AA) on landing, sign-in and manager screens, light and dark
 npm run shots      # screenshots of every screen in e2e/out (needs `npx playwright install chromium` once)
 ```
+
+### Technician diagnostics with real services
+
+With mocks disabled, select a branch and open **My tasks** as a technician with an assigned work order. Use **View diagnostics and readings** in that task. The gateway serves the consolidated diagnostics and latest 20 PID readings for its vehicle. The panel displays the work order diagnosis separately and fetches telemetry with GET requests. The task and work order remain available when a vehicle has no readings yet.
 
 ## Try the app with mocks
 

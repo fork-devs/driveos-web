@@ -312,7 +312,21 @@
       "photo": "Foto",
       "photoAlt": "Evidencia de la tarea",
       "start": "Empezar",
-      "finish": "Terminar"
+      "finish": "Terminar",
+      "diagnostics": {
+        "open": "Consultar diagnóstico y lecturas",
+        "automatic": "Diagnóstico automatizado",
+        "health": "Estado del vehículo:",
+        "noDiagnosis": "Todavía no hay un diagnóstico automatizado para este vehículo.",
+        "order": "Diagnóstico registrado en la orden",
+        "noOrderDiagnosis": "La orden no tiene diagnóstico registrado.",
+        "readOnly": "La consulta de telemetría no modifica el diagnóstico registrado ni el estado de la orden.",
+        "history": "Historial de lecturas telemétricas (20 más recientes)",
+        "time": "Fecha y hora",
+        "coolant": "Refrigerante",
+        "voltage": "Batería",
+        "noHistory": "Aún no hay lecturas para este vehículo."
+      }
     }
   }
 }

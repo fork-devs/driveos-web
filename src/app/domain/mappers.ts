@@ -11,6 +11,7 @@ import {
   TelemetrySnapshotDto,
   VehicleDto,
   VoucherDto,
+  WorkOrderDetailDto,
   WorkOrderDto,
   WorkOrderTaskDto,
 } from './backend';
@@ -87,16 +88,21 @@ export function toWorkOrder(o: WorkOrderDto, refs: Refs): WorkOrder {
 }
 
 /** One row of the technician's list: a task plus the order and vehicle it belongs to. */
-export function toTaskView(taskId: string, order: WorkOrder): TaskView {
-  const task = order.tasks.find((x) => x.id === taskId)!;
+export function toTaskView(
+  task: WorkOrderTaskDto,
+  order: WorkOrderDto | WorkOrderDetailDto,
+  refs: Refs,
+): TaskView {
   return {
     id: task.id,
-    title: task.title,
-    status: task.status,
-    orderCode: order.code,
-    plate: order.plate,
-    vehicle: order.vehicle,
-    parts: task.parts,
+    title: task.description,
+    status: toTaskStatus(task.status),
+    orderCode: 'number' in order ? order.number : (order.formattedNumber ?? `OT-${order.internalNumber}`),
+    orderDiagnosis: ('diagnosis' in order ? order.diagnosis : order.diagnosticSummary) ?? undefined,
+    plate: refs.vehicle?.plateNumber ?? '—',
+    vehicle: vehicleLabel(refs.vehicle),
+    vehicleId: order.vehicleId,
+    parts: toParts(task, refs),
   };
 }
 

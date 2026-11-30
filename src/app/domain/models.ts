@@ -86,8 +86,10 @@ export interface TaskView {
   title: string;
   status: TaskStatus;
   orderCode: string;
+  orderDiagnosis?: string;
   plate: string;
   vehicle: string;
+  vehicleId?: string;
   parts?: Part[];
 }
 
