@@ -9,6 +9,7 @@ import { loadable } from '../../core/api/loadable';
 import { API_BASE } from '../../core/config';
 import { VehicleDto } from '../../domain/backend';
 import { createAlertAppointmentRequest } from './alert-appointment';
+import { createAlertDateRange } from './alert-date-range';
 
 type CatalogVehicle = VehicleDto & { plate?: string };
 
@@ -291,11 +292,15 @@ export class AlertsPage {
   protected applyFilters(event: Event, vehicle: string, customer: string, status: string,
                          severity: string, since: string, until: string): void {
     event.preventDefault();
+    const dateRange = createAlertDateRange(since, until);
+    if (!dateRange) {
+      this.error.set('Indica un rango de fechas válido. Desde debe ser igual o anterior a Hasta.');
+      return;
+    }
     this.error.set('');
     this.filters = Object.fromEntries(Object.entries({
       vehicle_id: vehicle, customer_id: customer, status, severity,
-      since: since ? new Date(since + 'T00:00:00').toISOString() : '',
-      until: until ? new Date(until + 'T23:59:59.999').toISOString() : '',
+      ...dateRange,
     }).filter(([, value]) => value));
     this.goTo(0);
   }

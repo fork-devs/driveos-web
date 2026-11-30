@@ -45,7 +45,7 @@ Not in the backend yet, so the UI degrades: changing a work order status (derive
 
 ## Tests
 
-Run `npm test` to check the alert booking payload and validation with Angular and Vitest. With the dev server running in mock mode, use the independent browser checks below.
+Run `npm test` to check alert booking and date range validation with Angular and Vitest. Date filters use the local calendar day and report inverted ranges before reloading data. With the dev server running in mock mode, use the independent browser checks below.
 
 ```bash
 npm run e2e        # 18 behaviour checks: validation, i18n, role guards, order flow, offline queue
