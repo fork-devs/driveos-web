@@ -312,7 +312,21 @@
       "photo": "Photo",
       "photoAlt": "Task evidence",
       "start": "Start",
-      "finish": "Finish"
+      "finish": "Finish",
+      "diagnostics": {
+        "open": "View diagnostics and readings",
+        "automatic": "Automated diagnostics",
+        "health": "Vehicle health:",
+        "noDiagnosis": "No automated diagnostics have been recorded for this vehicle yet.",
+        "order": "Diagnosis recorded on the work order",
+        "noOrderDiagnosis": "No diagnosis has been recorded on the work order.",
+        "readOnly": "Viewing telemetry leaves the recorded diagnosis and work order status unchanged.",
+        "history": "Telemetry history (20 most recent readings)",
+        "time": "Date and time",
+        "coolant": "Coolant",
+        "voltage": "Battery",
+        "noHistory": "No telemetry readings have been recorded for this vehicle yet."
+      }
     }
   }
 }

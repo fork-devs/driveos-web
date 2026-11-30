@@ -98,6 +98,17 @@ export interface WorkOrderDto {
   updatedAt: string;
 }
 
+export interface WorkOrderSummaryDto {
+  orderId: string;
+  number: string;
+  vehicleId: string;
+}
+
+export interface WorkOrderDetailDto extends WorkOrderSummaryDto {
+  diagnosis: string | null;
+  tasks: WorkOrderTaskDto[];
+}
+
 export interface ProductDto {
   id: string;
   branchId: string;
@@ -147,6 +158,21 @@ export interface TelemetrySnapshotDto {
   odometerKm: number;
   fuelLevelPercent: number;
   createdAt: string;
+}
+
+export interface VehicleDiagnosticDto {
+  overall_status: string;
+  active_dtcs: string[];
+  active_alerts: { id: string; code: string; severity: string; description: string }[];
+}
+
+export interface VehicleSnapshotDto {
+  time: string;
+  device_id: string;
+  engine_rpm: number;
+  speed_kmh: number;
+  coolant_temp_c: number | null;
+  battery_voltage: number | null;
 }
 
 export interface DtcAlertDto {

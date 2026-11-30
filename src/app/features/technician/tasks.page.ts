@@ -8,6 +8,7 @@ import { WorkOrdersApi } from '../../domain/api';
 import { TaskStatus, TaskView } from '../../domain/models';
 import { AsyncStateComponent } from '../../shared/async-state.component';
 import { StatusBadgeComponent } from '../../shared/status-badge.component';
+import { TaskDiagnosticsComponent } from './task-diagnostics.component';
 
 const ORDER: Record<TaskStatus, number> = { IN_PROGRESS: 0, PENDING: 1, DONE: 2 };
 
@@ -19,7 +20,7 @@ const ORDER: Record<TaskStatus, number> = { IN_PROGRESS: 0, PENDING: 1, DONE: 2 
 @Component({
   selector: 'app-tasks',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoPipe, AsyncStateComponent, StatusBadgeComponent, MatButtonModule, MatCardModule],
+  imports: [TranslocoPipe, AsyncStateComponent, StatusBadgeComponent, MatButtonModule, MatCardModule, TaskDiagnosticsComponent],
   styleUrl: '../page.scss',
   styles: `
     .list { display: grid; gap: 12px; }
@@ -55,6 +56,16 @@ const ORDER: Record<TaskStatus, number> = { IN_PROGRESS: 0, PENDING: 1, DONE: 2 
               </div>
               <app-badge [value]="t.status" />
             </div>
+
+            @if (t.vehicleId; as vehicleId) {
+              <button mat-stroked-button type="button" [attr.aria-expanded]="diagnosticTask() === t.id"
+                (click)="diagnosticTask.set(diagnosticTask() === t.id ? null : t.id)">
+                {{ 'app.tasks.diagnostics.open' | transloco }}
+              </button>
+              @if (diagnosticTask() === t.id) {
+                <app-task-diagnostics [vehicleId]="vehicleId" [orderDiagnosis]="t.orderDiagnosis" />
+              }
+            }
 
             @if (photos()[t.id]?.length) {
               <div class="thumbs">
@@ -97,6 +108,7 @@ export class TasksPage {
   /** Status changes made on this device, shown before the server confirms them. */
   private readonly overrides = signal<Record<string, TaskStatus>>({});
   protected readonly photos = signal<Record<string, string[]>>({});
+  protected readonly diagnosticTask = signal<string | null>(null);
 
   protected readonly items = computed(() =>
     (this.source.data() ?? [])

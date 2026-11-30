@@ -1,6 +1,6 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, defer, forkJoin, map, of, switchMap, throwError } from 'rxjs';
+import { Observable, catchError, defer, forkJoin, map, of, switchMap, throwError } from 'rxjs';
 import { MockGateway } from '../core/api/mock-gateway';
 import { AuthService } from '../core/auth/auth.service';
 import { BranchContext } from '../core/branch/branch-context.service';
@@ -14,9 +14,13 @@ import {
   ProductDto,
   QuoteDto,
   TelemetrySnapshotDto,
+  VehicleDiagnosticDto,
   VehicleDto,
+  VehicleSnapshotDto,
   VoucherDto,
+  WorkOrderDetailDto,
   WorkOrderDto,
+  WorkOrderSummaryDto,
 } from './backend';
 import { Lookups } from './lookups';
 import {
@@ -90,19 +94,24 @@ export class WorkOrdersApi {
   /** Tasks assigned to the signed-in employee, across the work orders of their branch. */
   myTasks(): Observable<TaskView[]> {
     if (USE_MOCKS) return this.mock.tasks();
-    return this.branchOrders().pipe(
-      switchMap((orders) =>
-        this.lookups.orderViews(orders, this.branch.requireId()).pipe(
-          map((views) =>
-            orders.flatMap((dto, i) =>
-              dto.tasks
-                .filter((t) => t.assignedMechanicId === this.auth.profile()?.registrationId)
-                .map((t) => toTaskView(t.id, views[i])),
-            ),
-          ),
-        ),
-      ),
-    );
+    return defer(() => {
+      const registration = this.auth.profile()?.registrationId;
+      if (!registration) return of([]);
+      const branchId = this.branch.requireId();
+      return this.http.get<(WorkOrderDto | WorkOrderSummaryDto)[]>(`${API_BASE}/work-orders`, { params: { branchId } }).pipe(
+        switchMap((orders) => orders.length ? forkJoin(orders.map((order) => 'orderId' in order
+          ? this.http.get<WorkOrderDetailDto>(`${API_BASE}/work-orders/${order.orderId}`)
+          : of(order))) : of([])),
+        map((orders) => orders.flatMap((order) => order.tasks
+          .filter((task) => task.assignedMechanicId === registration)
+          .map((task) => ({ order, task })))),
+        switchMap((assigned) => forkJoin({
+          vehicles: this.lookups.resolve(assigned.map(({ order }) => order.vehicleId), this.lookups.vehicle),
+          products: assigned.some(({ task }) => task.products?.length) ? this.lookups.products(branchId) : of(undefined),
+        }).pipe(map(({ vehicles, products }) => assigned.map(({ task, order }) =>
+          toTaskView(task, order, { vehicle: vehicles.get(order.vehicleId), products }))))),
+      );
+    });
   }
 
   changeTaskStatus(id: string, status: TaskStatus, idempotencyKey: string): Observable<unknown> {
@@ -160,6 +169,18 @@ export class TelemetryApi {
   private readonly mock = inject(MockGateway);
   private readonly branch = inject(BranchContext);
   private readonly lookups = inject(Lookups);
+
+  vehicleDiagnostics(vehicleId: string) {
+    const id = encodeURIComponent(vehicleId);
+    return forkJoin({
+      diagnostic: this.http.get<VehicleDiagnosticDto>(`${API_BASE}/iot/diagnostics/${id}`).pipe(
+        catchError((error: HttpErrorResponse) => error.status === 404 ? of(null) : throwError(() => error)),
+      ),
+      snapshots: this.http.get<VehicleSnapshotDto[]>(`${API_BASE}/vehicles/${id}/telemetry-snapshots`, {
+        params: { page: 0, size: 20 },
+      }),
+    });
+  }
 
   /** Active OBD-II registrations of the branch with their vehicle, device, snapshots and alerts. */
   private bundles(): Observable<Bundle[]> {
